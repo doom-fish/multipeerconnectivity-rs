@@ -11,6 +11,20 @@ Apple deprecates the whole `MultipeerConnectivity` framework in the macOS 27 SDK
 - macOS 13 or later, the deployment target of the Swift bridge, and a Swift toolchain (Xcode or the Command Line Tools) to build it.
 - Apps that browse or advertise must list `_<service-type>._tcp` and `_<service-type>._udp` under `NSBonjourServices` and set `NSLocalNetworkUsageDescription` in their `Info.plist`; macOS 15 and later can ask the user for local network access. Sandboxed apps also need the `com.apple.security.network.client` and `com.apple.security.network.server` entitlements.
 
+Build an `x86_64` macOS binary with a deployment target of macOS 13.0 or later. Rust builds
+`x86_64` macOS binaries for macOS 10.12 by default. With that target, the binary loads the Swift runtime
+through `@rpath` and stops at launch with an error such as
+`Library not loaded: @rpath/libswiftCore.dylib`. Set `MACOSX_DEPLOYMENT_TARGET=13.0` in the
+environment, or set it for the project in `.cargo/config.toml`:
+
+```toml
+[env]
+MACOSX_DEPLOYMENT_TARGET = "13.0"
+```
+
+Cargo does not link the binary again when only this variable changes, so run `cargo clean`
+after you set it.
+
 ## Package vs crate name
 
 - Cargo package: `multipeerconnectivity-rs`
